@@ -20,7 +20,7 @@ if(/[?&]check/.test(location.search)){const L=window.__log=[];const add=t=>L.pus
  const cw=console.warn.bind(console);console.warn=(...a)=>{const t=a.join(' ');if(/THREE|shader|program|WebGL/i.test(t)&&!/KHR_parallel/.test(t))add('warn: '+t);cw(...a)};
  setTimeout(async()=>{const F=['sea.js','three.module.min.js','doors.js','quotes.js','m/ship.json','s/hero.webp','t/sea.webp','t/hull.webp'],got=await Promise.all(F.map(f=>fetch(f,{cache:'no-store'}).then(async q=>f+' '+q.status+' '+(await q.blob()).size+' '+(q.headers.get('content-type')||'')).catch(e=>f+' FAILED '+e.message)));let gpu='?',gl2=false;try{const c=document.createElement('canvas'),g=c.getContext('webgl2');gl2=!!g;if(g){const x=g.getExtension('WEBGL_debug_renderer_info');gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}}catch(e){gpu='error '+e.message}
   const S=window.scene3d,box=document.createElement('pre');
-  box.textContent=['keelson check','webgl2: '+gl2,'gpu: '+gpu,'screen: '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio,'3d started: '+!!window.demoReady,'fallback: '+document.documentElement.classList.contains('no3d'),'3d lost: '+(window.__lost||0),S?'drawn: '+S.R.info.render.calls+' calls, '+S.R.info.programs.length+' programs':'scene: none','files:',...got,...L.slice(0,12)].join('\n');
+  box.textContent=['keelson check v3','module ran: '+!!window.__mod,'loaded parts: '+(window.boot?boot.done+' of '+boot.total:'?'),'webgl2: '+gl2,'gpu: '+gpu,'screen: '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio,'3d started: '+!!window.demoReady,'fallback: '+document.documentElement.classList.contains('no3d'),'3d lost: '+(window.__lost||0),S?'drawn: '+S.R.info.render.calls+' calls, '+S.R.info.programs.length+' programs':'scene: none','files:',...got,...L.slice(0,12)].join('\n');
   box.style.cssText='position:fixed;z-index:99;left:12px;bottom:12px;max-width:min(92vw,760px);max-height:70vh;overflow:auto;margin:0;padding:14px 16px;background:#fff;color:#111;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;border-radius:8px';document.body.append(box)},15000)}
 </script>
 <link rel="modulepreload" href="sea.js"><link rel="modulepreload" href="three.module.min.js">
@@ -459,7 +459,7 @@ if(matchMedia('(hover:none)').matches)$('#helmtip').textContent='Tap the sea to 
 // ---------- Live 3D scene: sea.js draws the ship and the water, this part flies the camera ----------
 import {makeSea} from './sea.js';import {paintQuotes,WIDE_SET,TALL_SET,FRONT} from './quotes.js';import {makeDoors,DOOR} from './doors.js';
 const cv=$('#sea'),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},rad=Math.PI/180;
-const ok=()=>{boot.done=boot.total;boot.ship=true};
+window.__mod=1;const ok=()=>{boot.done=boot.total;boot.ship=true};
 let S;try{S=await makeSea(cv,{still,onPart:()=>boot.done++})}catch(e){console.error(e);document.documentElement.classList.add('no3d');ok()}
 if(S){
 cv.style.background='none';
