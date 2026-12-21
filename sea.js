@@ -1,5 +1,5 @@
 // Live 3D scene for the keelson concept: ship model, sea, sky, sun, cranes and cargo.
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import * as T from './three.module.min.js';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 export const CARGO=['feeder','charter','breakbulk','project','heavy','bulk'];
 const SUN=new T.Vector3(.66,.60,-.52).normalize(); // sun off the bow: it rakes along the side, so plating, rails and boxes throw shadows
