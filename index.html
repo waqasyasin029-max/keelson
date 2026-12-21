@@ -13,7 +13,17 @@
 <meta property="og:image" content="https://waqasyasin029-max.github.io/keelson/s/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="modulepreload" href="sea.js">
+<script>
+if(/[?&]check/.test(location.search)){const L=window.__log=[];const add=t=>L.push(String(t).slice(0,300));
+ addEventListener('error',e=>add('error: '+(e.message||e.target&&e.target.src||e.type)),true);addEventListener('unhandledrejection',e=>add('promise: '+(e.reason&&e.reason.message||e.reason)));
+ const ce=console.error.bind(console);console.error=(...a)=>{add('console: '+a.map(x=>x&&x.message||x).join(' '));ce(...a)};
+ const cw=console.warn.bind(console);console.warn=(...a)=>{const t=a.join(' ');if(/THREE|shader|program|WebGL/i.test(t)&&!/KHR_parallel/.test(t))add('warn: '+t);cw(...a)};
+ setTimeout(()=>{let gpu='?',gl2=false;try{const c=document.createElement('canvas'),g=c.getContext('webgl2');gl2=!!g;if(g){const x=g.getExtension('WEBGL_debug_renderer_info');gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}}catch(e){gpu='error '+e.message}
+  const S=window.scene3d,box=document.createElement('pre');
+  box.textContent=['keelson check','webgl2: '+gl2,'gpu: '+gpu,'screen: '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio,'3d started: '+!!window.demoReady,'fallback: '+document.documentElement.classList.contains('no3d'),'3d lost: '+(window.__lost||0),S?'drawn: '+S.R.info.render.calls+' calls, '+S.R.info.programs.length+' programs':'scene: none',...L.slice(0,12)].join('\n');
+  box.style.cssText='position:fixed;z-index:99;left:12px;bottom:12px;max-width:min(92vw,760px);max-height:70vh;overflow:auto;margin:0;padding:14px 16px;background:#fff;color:#111;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;border-radius:8px';document.body.append(box)},15000)}
+</script>
+<link rel="modulepreload" href="sea.js"><link rel="modulepreload" href="three.module.min.js">
 <style>
 :root{color-scheme:light;--blue:#d6431c;--hull:#c43a15;--deep:#03141a;--sun:#ff7a3d;--mist:#e8eff0;
 --big:"Syne",sans-serif;--gut:clamp(20px,4vw,64px)}
@@ -453,6 +463,8 @@ const ok=()=>{boot.done=boot.total;boot.ship=true};
 let S;try{S=await makeSea(cv,{still,onPart:()=>boot.done++})}catch(e){console.error(e);document.documentElement.classList.add('no3d');ok()}
 if(S){
 cv.style.background='none';
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cv.style.background='';window.__lost=(window.__lost||0)+1},false); // the graphics card dropped the 3D: show the ship picture, wait for it to come back
+cv.addEventListener('webglcontextrestored',()=>{cv.style.background='none';S.touch()},false);
 const V=S.three.Vector3,eye=new V(),at=new V(),FOV=27;
 // a shot is [compass side, height angle, distance, look-at x, y, z]
 const RISE=[-54,26,178,0,6,0];
