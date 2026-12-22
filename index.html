@@ -104,7 +104,7 @@ if(!window.bootHold)requestAnimationFrame(run);
 /* smoky navy glass pill: the pane is a layer of its own, so the phone menu can be glass too */
 @property --a{syntax:'<angle>';inherits:false;initial-value:60deg}
 header>*{min-width:max-content}.pane{min-width:0!important}
-header{position:fixed;z-index:20;top:clamp(12px,2.6svh,22px);left:var(--gut);right:var(--gut);height:clamp(64px,10svh,76px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:0 11px 0 26px;border-radius:38px;color:#fff;transition:opacity .7s}
+header{position:fixed;z-index:20;top:clamp(12px,2.6svh,22px);left:var(--gut);right:var(--gut);height:clamp(64px,10svh,76px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:0 11px 0 26px;border-radius:38px;color:#fff;transition:opacity .7s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .pane{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgb(8 38 45/.6);-webkit-backdrop-filter:blur(20px) saturate(1.35);backdrop-filter:blur(20px) saturate(1.35)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;white-space:nowrap;font:700 29px/1 var(--big)}
 .logo svg{width:44px;height:44px;flex:none}
@@ -322,6 +322,8 @@ main,footer{transition:opacity .45s}html.booking :is(main,footer){opacity:0}
  #book form{gap:13px 12px}#book :is(input:not([type=radio]),select){height:48px;padding-left:14px}
  #kinds{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:8px}#kinds span{padding:0 clamp(4px,2.2vw,18px);font-size:clamp(13.5px,3.85vw,16px)}
 }
+html.navhide header{transform:translateY(calc(-100% - 40px));pointer-events:none}
+@media(prefers-reduced-motion:reduce){html.navhide header{transform:none;opacity:0}}
 </style>
 <dialog id="book" aria-labelledby="bookh">
  <div class="top"><h2 id="bookh" tabindex="-1">book your space</h2><button type="button" class="x" aria-label="Close the booking form"></button></div>
@@ -447,6 +449,10 @@ function sendBook(){const bad=bfields.filter(el=>!check(el)),k=checkKind();if(ba
  const g=n=>bform.elements[n].value.trim(),w=g('when');$('#sum').textContent=`Thanks, ${g('name')}. ${SERVICES[+g('kind')][0].replace(/^./,c=>c.toUpperCase())} from ${g('from')} to ${g('to')}, ${w==='Not sure yet'?'month still open':w}. We would reply to ${g('email')}.`;
  bform.hidden=true;sent.hidden=false;$('#bookh').textContent='you\u2019re on board';$('#bookh').focus();roomFor()}
 addEventListener('resize',roomFor);
+{let was=scrollY,run=0;const de=document.documentElement,show=()=>de.classList.remove('navhide');
+ addEventListener('scroll',()=>{const y=scrollY,d=y-was;was=y;if(y<120||menu.open||book.open||hd.contains(document.activeElement)){run=0;show();return}
+  if(d>0){run=Math.max(0,run)+d;if(run>40)de.classList.add('navhide')}else if(d<0){run=Math.min(0,run)+d;if(run<-12)show()}},{passive:true});
+ hd.addEventListener('focusin',show)}
 addEventListener('scroll',readScroll,{passive:true});readScroll();
 if(matchMedia('(hover:none)').matches)$('#helmtip').textContent='Tap the sea to steer';
 {let r='<circle r="284" fill="none" stroke="#fff" stroke-width="1.5"/><circle r="236" fill="none" stroke="#fff" stroke-opacity=".45"/>';
