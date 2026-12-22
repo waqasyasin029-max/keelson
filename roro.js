@@ -1,8 +1,5 @@
-// Vehicles service: the ship lies alongside a quay, a side ramp comes down, a car and a truck drive up it and park on deck.
+// Vehicles service: cars and trucks dropped onto the empty deck, in lanes, like any other load.
 // Ship coordinates in metres: bow at +x, stern at -x, the side the camera sees is -z, main deck about y 8.8.
-const RX=14,RW=7.2,HY=8.95,HZ=-10.55,QY=2.05,QZ=-12.2,RL=16.4;      // ramp hinge (x, width, height, side), quay top and edge, ramp length
-const SLOPE=Math.asin((HY-QY)/RL),FOOT=HZ-RL*Math.cos(SLOPE);       // ramp angle when down, where it meets the quay
-export const RAMP={x:RX,y:(HY+QY)/2,z:(HZ+FOOT)/2};
 export function makeRoro(S){
  const T=S.three,root=new T.Group();root.visible=false;S.ship.add(root);
  const kit=()=>{const P=[],N=[],U=[],C=[],I=[];const k={add(g,mx,c=1){const o=P.length/3,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(mx),cc=c.isColor?c:new T.Color(c,c,c);
@@ -14,27 +11,6 @@ export function makeRoro(S){
  const std=o=>new T.MeshStandardMaterial({roughness:.7,metalness:0,...o});
  const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- // ---------- quay: concrete slab, steel cap on the edge, rubber fenders, bollards, painted lane ----------
- const quay=new T.Group();root.add(quay);
- const slab=canvas(1024,512,(g,w,h)=>{g.fillStyle='#8f8d86';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=rnd();g.fillStyle=`rgba(${v<.5?'60,58,54':'200,198,190'},${rnd()*.09})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*3)}
-  g.strokeStyle='rgba(50,48,44,.35)';g.lineWidth=2;for(let x=0;x<=w;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=128){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
- slab.wrapS=slab.wrapT=T.RepeatWrapping;slab.repeat.set(10,2.2);
- const top=new T.Mesh(new T.BoxGeometry(150,6,40),[std({color:'#7c7a74',roughness:.92}),std({color:'#7c7a74',roughness:.92}),std({map:slab,roughness:.9}),std({color:'#55534e'}),std({color:'#6d6b65',roughness:.9}),std({color:'#6d6b65',roughness:.9})]);
- top.position.set(6,QY-3,QZ-20);top.receiveShadow=true;quay.add(top);
- {const k=kit();k.box(150,.22,.55,6,QY+.08,QZ-.27,.85);
-  for(let x=-64;x<=76;x+=9){k.box(1.6,1.7,.55,x,QY-1.1,QZ+.25,.18);k.box(.5,.55,.5,x+4.5,QY+.35,QZ-1.4,.22);k.geo(new T.CylinderGeometry(.34,.26,.18,16),x+4.5,QY+.7,QZ-1.4,.22)}
-  quay.add(k.done(std({color:'#ffffff',roughness:.55,metalness:.3})))}
- {const k=kit(),y=QY+.012;for(const s of[-1,1])k.box(.16,.01,24,RX+s*(RW/2-.3),y,FOOT-12.2,1);for(let z=FOOT-2;z>FOOT-24;z-=3.2)k.box(.16,.01,1.6,RX,y,z,1);
-  quay.add(k.done(std({color:'#f2efe4',roughness:.6})))}
- {const k=kit(),y=QY+.012;for(let x=-60;x<74;x+=5)k.box(2.6,.012,.18,x,y,QZ-.9,x%10?1:.06);quay.add(k.done(std({color:'#f3c330',roughness:.5})))}
- // ---------- side ramp: a ribbed steel plate on a hinge at the deck edge ----------
- const ramp=new T.Group();ramp.position.set(RX,HY,HZ);root.add(ramp);
- {const k=kit();k.box(RW,.28,RL,0,-.14,-RL/2,.42);for(let z=-.6;z>-RL+.3;z-=.62)k.box(RW-.5,.07,.12,0,.035,z,.5);
-  for(const s of[-1,1]){k.box(.34,.62,RL,s*(RW/2-.17),.05,-RL/2,.36);k.box(.2,.5,.6,s*(RW/2+.1),-.1,-.35,.3)}
-  k.box(RW,.14,1.1,0,-.24,-RL+.55,.5,-.2);ramp.add(k.done(std({color:'#ffffff',roughness:.55,metalness:.45})))}
- {const k=kit();for(const s of[-1,1])for(let z=-.2;z>-RL;z-=1.6)k.box(.36,.64,.8,s*(RW/2-.17),.06,z-.4,1);ramp.add(k.done(std({color:'#f3c330',roughness:.5})))}
- // the gap in the ship's rail where the ramp lands
- const gate=new T.Mesh(new T.BoxGeometry(RW+.4,.5,.4),std({color:'#2b2f33'}));gate.position.set(RX,HY+.05,HZ+.2);root.add(gate);
  // ---------- vehicles: forward is +z, wheels on y 0 ----------
  const glass=std({color:'#1c2a31',roughness:.12,metalness:.6}),tyre=std({color:'#18191b',roughness:.85}),rim=std({color:'#b9bec2',roughness:.35,metalness:.8});
  const lamp=(c,e)=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e,roughness:.3});
@@ -57,22 +33,15 @@ export function makeRoro(S){
   for(const s of[-1,1]){const sw=new T.Mesh(new T.BoxGeometry(.06,.62,1.1),glass);sw.position.set(s*(W/2+.005),2.3,4.4);g.add(sw);
    const f=new T.Mesh(new T.BoxGeometry(.36,.16,.05),lamp('#fff6dc',.9));f.position.set(s*.86,1.05,5.42);const b=new T.Mesh(new T.BoxGeometry(.3,.14,.05),lamp('#ff3020',.7));b.position.set(s*.9,1.0,-5.13);g.add(f,b)}
   const ws=wheels(g,[[-1.05,4.1],[1.05,4.1],[-1.05,-2.6],[1.05,-2.6],[-1.05,-3.9],[1.05,-3.9]],.52,.4);g.userData={ws,r:.52,len:10.8};return g}
- const vCar=car('#d6431c'),vTruck=truck();root.add(vCar,vTruck);
- // ---------- paths: from the quay, up the ramp, onto the deck ----------
- const lane=(z0,z1)=>[[RX,QY,z0],[RX,QY,FOOT-1.4],[RX,QY,FOOT],[RX,HY,HZ],[RX,HY+.12,HZ+1.2],[RX,HY+.12,z1]];
- const paths=[{v:vCar,P:lane(-29,5.6),lift:0},{v:vTruck,P:lane(-41.5,-3.6),lift:0}];
- paths.forEach(o=>{let s=0;o.L=[0];for(let i=1;i<o.P.length;i++){s+=Math.hypot(...o.P[i].map((a,j)=>a-o.P[i-1][j]));o.L.push(s)}o.len=s});
- const at=(o,d)=>{d=Math.max(0,Math.min(o.len,d));let i=1;while(i<o.L.length-1&&o.L[i]<d)i++;const t=(d-o.L[i-1])/(o.L[i]-o.L[i-1]||1);return o.P[i-1].map((a,j)=>a+(o.P[i][j]-a)*t)};
- function place(o,s,slide){const v=o.v,half=v.userData.len*.42,d=s*o.len,f=at(o,d+half),b=at(o,d-half),c=at(o,d);
-  v.position.set(c[0]+(d<o.L[2]?slide:0),(f[1]+b[1])/2,c[2]);  // still on the quay: it moves with the quayv.rotation.set(-Math.atan2(f[1]-b[1],f[2]-b[2]),0,0);
-  v.userData.ws.forEach(w=>w.rotation.x=d/v.userData.r)}
- const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x),c01=x=>Math.max(0,Math.min(1,x));
- // compile now so the first frame of the scene does not stall
+ // ---------- the load: lanes of cars and trucks on the hatch covers, parked fore and aft (cranes stand at x -14 and 30 on the far side) ----------
+ const DECK=8.86,COLS=['#d6431c','#e9e6dc','#17474f','#c9c2ae','#2d3236','#e9e6dc','#d6431c','#8b9499'];let ci=0;
+ const LANES=[[-6.5,'TCCTCCTCCCCCC'],[-3.3,'CCTCCCTCCCCCC'],[-.1,'TCCCTCCCTCCCC'],[3.1,'CCCTCCCCTCCCC'],[6.0,'CCCCCCCCCCCCCCC']],fleet=[];
+ for(const[z,row]of LANES){let x=44.5;for(const t of row){const v=t==='T'?truck():car(COLS[ci++%COLS.length]),L=t==='T'?10.8:4.5;
+   if(x-L<-36.8)break;const cx=x-L/2+(t==='T'?.05:0);v.rotation.y=Math.PI/2;v.position.set(cx,DECK,z);root.add(v);fleet.push({v,y:DECK,ph:rnd()*.62+(44.5-cx)/81*.18});x-=L+1.1}}
+ const c01=x=>Math.max(0,Math.min(1,x));
+ // compile now so the first frame they show does not stall
  root.visible=true;S.R.compile(S.scene,S.cam);root.traverse(o=>{const m=o.material;for(const q of[].concat(m||[]))if(q.map)S.R.initTexture(q.map)});root.visible=false;
- let was='';
- // show: 0..1 how present the quay scene is; q: 0..1 progress through the service
- return(show,q)=>{const key=show.toFixed(4)+'|'+q.toFixed(4);if(key===was)return;was=key;S.touch();root.visible=show>.004;if(!root.visible)return;
-  const slide=(q<.5?1:-1)*(1-e(show))*170;quay.position.x=slide;  // the ship comes alongside, later leaves: the quay slides past
-  const open=e(c01((q-.16)/.16))*(1-e(c01((q-.84)/.1)));ramp.rotation.x=Math.PI+(-SLOPE-Math.PI)*open;  // folded flat on deck, up over the side, down to the quaygate.visible=open<.02;
-  place(paths[0],e(c01((q-.30)/.28)),slide);place(paths[1],e(c01((q-.40)/.38)),slide);
-}}
+ let was=-1;
+ // u: 0..1 how far the load has come aboard. Each vehicle drops from above in its own turn, as the containers do
+ return u=>{if(Math.abs(u-was)<1e-4)return;was=u;S.touch();root.visible=u>.02;if(!root.visible)return;
+  for(const f of fleet){const v=c01((u*1.75-f.ph)/.75);f.v.visible=v>.30;f.v.position.y=f.y+(1-v)**3*15}}}
