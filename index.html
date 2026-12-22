@@ -154,7 +154,7 @@ header.deep .pane{background:rgb(8 38 45/.86)}
 <main>
 <style>
 #top{height:360svh}
-#hero{position:sticky;top:0;height:100svh;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:0 var(--gut) calc(var(--gut)*.8)}
+#hero{position:sticky;top:0;height:100vh;height:100dvh;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:0 var(--gut) calc(var(--gut)*.8)}
 #hero::before{content:'';opacity:var(--f,1);position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgb(3 20 26/.42),rgb(3 20 26/.22) 12%,transparent 24%),linear-gradient(0deg,rgb(3 20 26/.82),rgb(3 20 26/.5) 18%,transparent 42%)}
 #lead{display:grid;align-items:end}#lead>*{grid-area:1/1;--s:1}#lead>.on{--s:0}#lead>.past{--s:-1}
 #lead .w>span{transform:translateY(calc((var(--s) + var(--off,0))*135%));transition:transform .75s cubic-bezier(.2,.8,.2,1) calc(var(--i)*35ms)}
@@ -172,7 +172,7 @@ h1,#lead p{font:700 clamp(42px,min(5.8vw,13svh),112px)/.94 var(--big);max-width:
 
 <style>
 #about{height:300svh}
-#about>div{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) min(74svh,50vw) minmax(0,1fr);gap:clamp(16px,2vw,36px);align-items:center;padding:84px var(--gut) 0;opacity:var(--o,1)}
+#about>div{position:sticky;top:0;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) min(74svh,50vw) minmax(0,1fr);gap:clamp(16px,2vw,36px);align-items:center;padding:84px var(--gut) 0;opacity:var(--o,1)}
 #about h2{font-size:clamp(38px,min(4.5vw,9svh),82px)}
 #about p{color:#e8eff0}#about p,.helm{text-shadow:0 0 10px rgb(3 20 26/.9),0 0 3px rgb(3 20 26/.8)}
 #ring{width:100%;display:block;overflow:visible}
@@ -194,7 +194,7 @@ h1,#lead p{font:700 clamp(42px,min(5.8vw,13svh),112px)/.94 var(--big);max-width:
 <style>
 /* one service at a time: the ship stays, its cargo changes, and the name passes behind it */
 #services{height:990svh}
-#sStage{position:sticky;top:0;height:100svh;overflow:hidden}
+#sStage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 #band{position:absolute;left:var(--gut);right:var(--gut);top:77%;bottom:0;display:flex;align-items:flex-end;padding-bottom:max(clamp(20px,3.2svh,36px),env(safe-area-inset-bottom));justify-content:space-between;gap:32px;opacity:var(--h,0)}
 #band::before{content:'';position:absolute;z-index:-1;inset:6% calc(var(--gut)*-1) 0;background:linear-gradient(transparent,rgb(8 38 45/.74) 34%,rgb(8 38 45/.92))}
 #lines{display:grid;flex:1;align-items:end}
@@ -213,7 +213,7 @@ h1,#lead p{font:700 clamp(42px,min(5.8vw,13svh),112px)/.94 var(--big);max-width:
 <style>
 /* the quotes are painted on the ship's containers (quotes.js); this strip names the three promises */
 #promise{height:420svh;color:#fff}
-#promise>div{position:sticky;top:0;height:100svh;overflow:hidden}
+#promise>div{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 #say{position:absolute;left:0;right:0;bottom:0;padding:70px var(--gut) 34px;display:flex;align-items:end;justify-content:space-between;gap:24px 60px;opacity:var(--h,0);background:linear-gradient(transparent,rgb(8 38 45/.78) 42%,rgb(8 38 45/.95))}
 #promise h2{font-size:clamp(30px,2.9vw,48px)}
 #who{flex:none;width:min(56%,660px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
@@ -236,7 +236,7 @@ h1,#lead p{font:700 clamp(42px,min(5.8vw,13svh),112px)/.94 var(--big);max-width:
 <style>
 /* the window is a real hole in the hull colour: the live 3D scene behind the page shows through it */
 #contact{height:340svh;color:#12343b}
-#stage{position:sticky;top:0;height:100svh;overflow:hidden}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 #win{position:absolute;top:var(--wt,20%);bottom:var(--wb,20%);left:var(--ix,42%);right:var(--ix,42%);border-radius:var(--rd,14px);box-shadow:0 0 0 200vmax var(--hull)}
 #stage b,#call{z-index:1}
 #stage b{position:absolute;top:50%;font:700 17vw/1 var(--big);letter-spacing:-.05em;color:#fff;transform:translateY(-54%);white-space:nowrap}
