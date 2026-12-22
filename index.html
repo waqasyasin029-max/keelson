@@ -193,7 +193,7 @@ h1,#lead p{font:700 clamp(42px,min(5.8vw,13svh),112px)/.94 var(--big);max-width:
 
 <style>
 /* one service at a time: the ship stays, its cargo changes, and the name passes behind it */
-#services{height:990svh}
+#services{height:1230svh}
 #sStage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 #band{position:absolute;left:var(--gut);right:var(--gut);top:77%;bottom:0;display:flex;align-items:flex-end;padding-bottom:max(clamp(20px,3.2svh,36px),env(safe-area-inset-bottom));justify-content:space-between;gap:32px;opacity:var(--h,0)}
 #band::before{content:'';position:absolute;z-index:-1;inset:6% calc(var(--gut)*-1) 0;background:linear-gradient(transparent,rgb(8 38 45/.74) 34%,rgb(8 38 45/.92))}
@@ -207,7 +207,7 @@ h1,#lead p{font:700 clamp(42px,min(5.8vw,13svh),112px)/.94 var(--big);max-width:
 @media(max-width:820px){#band::before{top:-9%;background:linear-gradient(transparent,rgb(8 38 45/.84) 30%,rgb(8 38 45/.95))}#band{top:68%;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:22px}#lines{flex:none;align-items:end}#marks i{flex:1}#marks{margin-bottom:0}}
 </style>
 <section id="services"><div id="sStage">
- <div id="band"><div id="lines"><h2 class="on">six ways to sail</h2></div><div id="marks" aria-hidden="true"></div></div>
+ <div id="band"><div id="lines"><h2 class="on">seven ways to sail</h2></div><div id="marks" aria-hidden="true"></div></div>
 </div></section>
 
 <style>
@@ -347,14 +347,16 @@ const SERVICES=[
  ['loose cargo','Pipes, coils and crates, lashed down by hand.'],
  ['machinery','Boxed, braced and ready to run when it lands.'],
  ['big pieces','One heavy lift, two cranes and no rush.'],
- ['dry grain','Loaded dry and kept dry to the other side.']];
+ ['dry grain','Loaded dry and kept dry to the other side.'],
+ ['vehicles','Cars and trucks roll up the ramp and ride on deck.']];
+const HERO=SERVICES.slice(0,6); // the hero keeps the six loads the ship can show from the front
 const $=s=>document.querySelector(s), svc=$('#services'), about=$('#about');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let heroPick=0;
-$('#lines').insertAdjacentHTML('beforeend',SERVICES.map(s=>`<p><b class="nm">${s[0]}<span class="sr">. </span></b>${s[1]}</p>`).join(''));$('#marks').innerHTML='<i></i>'.repeat(6);
+$('#lines').insertAdjacentHTML('beforeend',SERVICES.map(s=>`<p><b class="nm">${s[0]}<span class="sr">. </span></b>${s[1]}</p>`).join(''));$('#marks').innerHTML='<i></i>'.repeat(SERVICES.length);
 // hero: choosing a cargo reloads the ship
-$('#pick').innerHTML=SERVICES.map((s,i)=>`<button type="button" id="pick-${i}" aria-pressed="${!i}" aria-label="${s[0]}" title="${s[0]}"><i></i></button>`).join('');
-$('#lead').insertAdjacentHTML('beforeend',SERVICES.map(s=>`<p>${s[0]}</p>`).join(''));const leads=[...$('#lead').children];let leadNow=0;
+$('#pick').innerHTML=HERO.map((s,i)=>`<button type="button" id="pick-${i}" aria-pressed="${!i}" aria-label="${s[0]}" title="${s[0]}"><i></i></button>`).join('');
+$('#lead').insertAdjacentHTML('beforeend',HERO.map(s=>`<p>${s[0]}</p>`).join(''));const leads=[...$('#lead').children];let leadNow=0;
 const picks=[...$('#pick').children],heroEl=$('#top'),heroRange=()=>heroEl.offsetHeight-innerHeight;
 function readHero(){const q=Math.max(0,Math.min(5.999,scrollY/heroRange()*6)),i=Math.floor(q);picks.forEach((x,k)=>x.style.setProperty('--p',k<i?1:k>i?0:Math.max(.06,scrollY>=heroRange()?1:q-i).toFixed(3)));
  const l=q<.5?0:i+1;if(l!==leadNow){leadNow=l;leads.forEach((x,k)=>{x.classList.toggle('on',k===l);x.classList.toggle('past',k<l)})}
@@ -362,8 +364,8 @@ function readHero(){const q=Math.max(0,Math.min(5.999,scrollY/heroRange()*6)),i=
 picks.forEach((b,i)=>b.onclick=()=>glide(heroRange()*(i?i+.45:.75)/6));
 $('#fsvc').insertAdjacentHTML('beforeend',SERVICES.map((s,i)=>`<a href="#services" data-i="${i}">${s[0]}</a>`).join(''));
 const svcRange=()=>svc.offsetHeight-innerHeight;
-// the opening word, then six services. DOORS: which box of the stack opens for each of them, -1 stays out on deck
-const DOORS=[-1,1,-1,-1,2,-1,3],SPAN=DOORS.map((d,i)=>i?d<0?1.1:2.15:.9),SUM=SPAN.reduce((a,b)=>a+b,0),FROM=SPAN.map((_,i)=>SPAN.slice(0,i).reduce((a,b)=>a+b,0));
+// the opening word, then seven services. DOORS: which box of the stack opens for each of them, -1 stays out on deck
+const DOORS=[-1,1,-1,-1,2,-1,3,-2],SPAN=DOORS.map((d,i)=>i?d===-2?2.6:d<0?1.1:2.15:.9),SUM=SPAN.reduce((a,b)=>a+b,0),FROM=SPAN.map((_,i)=>SPAN.slice(0,i).reduce((a,b)=>a+b,0));
 const svcStop=i=>svc.offsetTop+svcRange()*(FROM[i+1]+SPAN[i+1]*(DOORS[i+1]<0?.3:.62))/SUM;
 function readScroll(){readHero()}
 // ---------- Scroll with weight: the wheel sets a target and the page glides to it ----------
@@ -404,10 +406,11 @@ function fx(dt){
   stage.style.setProperty('--hw',(50-ix)+'vw');stage.style.setProperty('--p',p);call.classList.toggle('in',p>(tall?.8:.9))}
 }
 // services: svcAt runs 0 (the word Services) to 6 (dry bulk), resting on each stop
-const lines=[...$('#lines').children],marks=[...$('#marks').children];let svcAt=0,svcDrift=0,lineNow=0,doorIn=0,doorOpen=0,doorNo=1;
+const lines=[...$('#lines').children],marks=[...$('#marks').children];let svcAt=0,svcDrift=0,lineNow=0,doorIn=0,doorOpen=0,doorNo=1,rampIn=0,rampShow=0,rampQ=0;const NS=SERVICES.length;
 function services(y){
  const v=innerHeight,s0=svc.offsetTop;if(y<s0-v||y>s0+svc.offsetHeight)return;
- const u=c01((y-s0)/svcRange())*SUM;let i=6;while(i&&u<FROM[i])i--;const q=(u-FROM[i])/SPAN[i],box=DOORS[i]>=0,m=box?.84:.6;svcAt=i<6?i+(still?+(q>.9):soft(c01((q-m)/(1-m)))):6;svcDrift=still?0:q-.3;
+ const u=c01((y-s0)/svcRange())*SUM;let i=NS;while(i&&u<FROM[i])i--;const q=(u-FROM[i])/SPAN[i],box=DOORS[i]>=0,rp=DOORS[i]===-2,m=box?.84:.6;svcAt=i<NS?i+(still?+(q>.9):soft(c01((q-m)/(1-m)))):NS;
+ rampIn=!rp?0:still?+(q>.12&&q<.9):soft(c01((q-.04)/.2))*(1-soft(c01((q-.86)/.12)));rampShow=!rp?0:still?1:soft(c01(q/.12))*(1-soft(c01((q-.9)/.1)));rampQ=rp?(still?.99:q):0;svcDrift=still?0:q-.3;
  // zoom to the doors, open them, show what is inside, close, pull back
  doorIn=!box?0:still?+(q>.25&&q<.84):soft(c01((q-.14)/.28))*(1-soft(c01((q-.70)/.20)));doorOpen=!box?0:still?+(q>.25&&q<.84):c01((q-.34)/.20)*(1-c01((q-.68)/.13));if(box)doorNo=DOORS[i];
  const l=Math.round(svcAt);if(l!==lineNow){lineNow=l;lines.forEach((x,k)=>{x.classList.toggle('on',k===l);x.classList.toggle('past',k<l)})}
@@ -463,7 +466,7 @@ if(matchMedia('(hover:none)').matches)$('#helmtip').textContent='Tap the sea to 
 
 <script type="module">
 // ---------- Live 3D scene: sea.js draws the ship and the water, this part flies the camera ----------
-import {makeSea} from './sea.js';import {paintQuotes,WIDE_SET,TALL_SET,FRONT} from './quotes.js';import {makeDoors,DOOR} from './doors.js';
+import {makeSea} from './sea.js';import {paintQuotes,WIDE_SET,TALL_SET,FRONT} from './quotes.js';import {makeDoors,DOOR} from './doors.js';import {makeRoro,RAMP} from './roro.js';
 const cv=$('#sea'),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},rad=Math.PI/180;
 window.__mod=1;const ok=()=>{boot.done=boot.total;boot.ship=true};
 let S;try{S=await makeSea(cv,{still,onPart:()=>boot.done++})}catch(e){console.error(e);document.documentElement.classList.add('no3d');ok()}
@@ -479,16 +482,18 @@ const PATH=[[-1.5,27,110,37,2,0],[-11,26,160,21,4,0],[-25,24,184,7,8,0],[-36,23,
 const flight=q=>{const i=Math.min(5,Math.floor(q)),t=q-i,g=k=>PATH[cl(k,0,6)],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);
  return b.map((_,n)=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t))}; // smooth curve through the stops
 // services: square to the ship's side, level with the water. Each stop: metres across the screen, middle of the view along the ship, height angle
-const HF=2*Math.tan(FOV/2*rad),VIEW=[[152,0,.8],[132,3,2.5],[142,0,11],[112,16,9],[126,8,7],[134,0,3],[136,8,16]],LINE=()=>tall?.68:.77;
-function view(p){const i=Math.min(5,Math.floor(p)),t=p-i,g=VIEW[i].map((q,n)=>mix(q,VIEW[i+1][n],t));g[0]=(g[0]+(i?24:0)*Math.sin(Math.PI*t))*(tall?.74:1);if(tall)g[1]+=10;return g} // pull back a little between services
+const HF=2*Math.tan(FOV/2*rad),VIEW=[[152,0,.8],[132,3,2.5],[142,0,11],[112,16,9],[126,8,7],[134,0,3],[136,8,16],[140,6,10]],LINE=()=>tall?.68:.77;
+function view(p){const i=Math.min(VIEW.length-2,Math.floor(p)),t=p-i,g=VIEW[i].map((q,n)=>mix(q,VIEW[i+1][n],t));g[0]=(g[0]+(i?24:0)*Math.sin(Math.PI*t))*(tall?.74:1);if(tall)g[1]+=10;return g} // pull back a little between services
 function svcShot(p){const as=W/H,fit=tall?1.17/as:Math.max(1,1.8/as),[ww,x,el]=view(p),D=ww/(HF*as);return[-90,el,D/fit,x,(D*HF*(LINE()-.5)-9*Math.sin(el*rad))/Math.cos(el*rad),0]}
 // clients: straight on to one stack, filling the space between the menu and the strip of names
-let showQuotes=()=>{},swing=()=>{},quotesOn=false;const say=$('#say'),band=$('#band');
-document.fonts&&document.fonts.load('800 100px "Syne"').catch(()=>{}).then(()=>{swing=makeDoors(S,DOORS,Math.min(innerWidth,innerHeight)<600);showQuotes=paintQuotes(S,Math.min(innerWidth,innerHeight)<600);showQuotes(false,tall)});
+let showQuotes=()=>{},swing=()=>{},roro=()=>{},quotesOn=false;const say=$('#say'),band=$('#band');
+document.fonts&&document.fonts.load('800 100px "Syne"').catch(()=>{}).then(()=>{swing=makeDoors(S,DOORS,Math.min(innerWidth,innerHeight)<600);roro=makeRoro(S);showQuotes=paintQuotes(S,Math.min(innerWidth,innerHeight)<600);showQuotes(false,tall)});
 function saidShot(p,drift){const as=W/H,fit=tall?1.17/as:Math.max(1,1.8/as),i=Math.min(1,Math.floor(p)),t=p-i,Q=tall?TALL_SET:WIDE_SET,a=Q[i],b=Q[i+1],top=hd.offsetTop+hd.offsetHeight+18,low=say.offsetHeight-(H<540?10:36),room=H-top-low;
  const ppm=Math.min(room/(a.lines.length*2.62+.2),W/(tall?12.6:13.6)),D=H/(ppm*HF)*(1+.42*Math.sin(Math.PI*t));return[-90-drift*4-9*Math.sin(Math.PI*t),1.5,D/fit,mix(a.x,b.x,t),mix(a.y,b.y,t)-(H/2-top-room/2)/ppm,FRONT]}
 // services: round to the door end of the stack, a little above it, so the light falls into the box
 function doorShot(t){const as=W/H,fit=tall?1.17/as:Math.max(1,1.8/as),top=hd.offsetTop+hd.offsetHeight+10,low=tall?H*.30:H*.20,room=H-top-low,ppm=Math.min(room/3.0,W/(tall?3.75:4.6)),D=H/(ppm*HF);return[-31+doorOpen*2,6.5,D/fit,DOOR.x,DOOR.y(t)-(H/2-top-room/2)/ppm,DOOR.z]}
+// vehicles: from the bow side, a little above, with the quay, the ramp and the deck in one picture
+function rampShot(){const as=W/H,fit=tall?1.17/as:Math.max(1,1.8/as),ww=tall?27:46,D=ww/(HF*as);return[-58,tall?20:15,D/fit,RAMP.x+(tall?0:3),RAMP.y+(tall?1.2:-.6),RAMP.z+2]}
 // between two shots: the distance changes at an even pace and the target stays in sight
 const dolly=(a,b,k)=>{const D=Math.exp(mix(Math.log(a[2]),Math.log(b[2]),k)),t=Math.abs(b[2]-a[2])<1?k:(a[2]-D)/(a[2]-b[2]);return[mix(a[0],b[0],k),mix(a[1],b[1],k),D,mix(a[3],b[3],t),mix(a[4],b[4],t),mix(a[5],b[5],t)]};
 // the names, standing behind the ship: flat planes that always face the camera, drawn after the water and before the ship
@@ -516,9 +521,9 @@ function step(dt){
  time+=dt;const v=innerHeight,y=scrollY,a0=about.offsetTop,s0=svc.offsetTop,c0=clients.offsetTop,near=still?+(y>c0-.5*v):ss(c0-.80*v,c0+voiceRange()*LEAD/(3+LEAD)*.9,y),leave=still?+(y>ct.offsetTop-v*.6):ss(ct.offsetTop-v*.85,ct.offsetTop-v*.05,y);
  const wantTurn=y>a0+.12*v&&y<s0-.42*v?1:0;turn=still?wantTurn:cl(turn+cl(wantTurn-turn,-dt/2.1,dt/2.1));const e=turn<.5?4*turn**3:1-(-2*turn+2)**3/2;
  // the camera waits for the containers to come aboard before it goes to their doors
- gate=still?1:mix(gate,ss(.80,1,S.loaded(0)),1-Math.exp(-dt*5));const dIn=doorIn*gate;band.style.setProperty('--z',ss(.5,.92,dIn).toFixed(3));
+ gate=still?1:mix(gate,ss(.80,1,S.loaded(0)),1-Math.exp(-dt*5));const dIn=doorIn*gate,rIn=rampIn;band.style.setProperty('--z',ss(.5,.92,Math.max(dIn,rIn)).toFixed(3));
  // the shot for this part of the page
- const early=y<(a0+s0)/2,hr=heroRange(),k=ss(hr,a0+.12*v,y),hq=cl(y/hr)*6,want=early?flight(hq).map((q,i)=>mix(q,RISE[i],k)):near<=0?(dIn>0?dolly(svcShot(svcAt),doorShot(doorNo),dIn):svcShot(svcAt)):near<1?dolly(svcShot(svcAt),saidShot(saidAt,saidDrift),near):saidShot(saidAt,saidDrift),f=still||turn>=1?1:1-Math.exp(-dt*6);
+ const early=y<(a0+s0)/2,hr=heroRange(),k=ss(hr,a0+.12*v,y),hq=cl(y/hr)*6,want=early?flight(hq).map((q,i)=>mix(q,RISE[i],k)):near<=0?(dIn>0?dolly(svcShot(svcAt),doorShot(doorNo),dIn):rIn>0?dolly(svcShot(svcAt),rampShot(),rIn):svcShot(svcAt)):near<1?dolly(svcShot(svcAt),saidShot(saidAt,saidDrift),near):saidShot(saidAt,saidDrift),f=still||turn>=1?1:1-Math.exp(-dt*6);
  front=mix(front,early?1-ss(.2,2.6,hq):0,f);
  const end=leave>0,to=end?dolly(want,BOW.map((q,i)=>mix(q,WIDE[i],openP)),leave):want;P=P.map((q,i)=>mix(q,to[i],f));
  aboutIn.style.setProperty('--o',(ss(.72,1,turn)*ss(s0-.35*v,s0-.6*v,y)).toFixed(3));$('#about h2').classList.toggle('in',turn>.82&&y<s0-.45*v);shade.style.opacity=end?leave:ss(.1,.6,turn)*.2;
@@ -535,9 +540,9 @@ function step(dt){
  at.set(mix(P[3],3,e),mix(P[4],0,e),mix(P[5],0,e));eye.set(at.x+Math.cos(az)*Math.cos(el)*d,at.y+Math.sin(el)*d,at.z+Math.sin(az)*Math.cos(el)*d);
  S.load=early?1.9:1.15;S.clear=early?.8:.5; // containers for the services that open a box, open deck for the other two; the painted stacks come aboard as a new load
  const wantQ=!early&&y>c0-v*.93,on=Math.round(svcAt);if(wantQ!==quotesOn&&(early||S.loaded(0)<.01||still))quotesOn=wantQ;
- const cargo=wantQ!==quotesOn?1:wantQ?0:early?heroPick:on===2||on===3||on===5?on-1:0,mid=openP;S.setCargo(cargo);
+ const cargo=wantQ!==quotesOn?1:wantQ?0:early?heroPick:on===2||on===3||on===5?on-1:on===7?1:0,mid=openP;S.setCargo(cargo);
  showQuotes(quotesOn,tall);swing([0,1,2,3].map(t=>t===doorNo&&!early&&near<=0?doorOpen*gate:0),quotesOn?(tall?0:1):9);
- const plain=early||end?0:(1-ss(.08,.62,e))*(1-near)*(1-dIn);S.flat.value=plain;placeWords((1-ss(.02,.30,dIn))*plain*(1-ss(c0-1.1*v,c0-.86*v,y)),still?1:ss(s0-.35*v,s0+.12*v,y));
+ const plain=early||end?0:(1-ss(.08,.62,e))*(1-near)*(1-Math.max(dIn,rIn));S.flat.value=plain;roro(rampShow,rampQ);placeWords((1-ss(.02,.30,Math.max(dIn,rIn)))*plain*(1-ss(c0-1.1*v,c0-.86*v,y)),still?1:ss(s0-.35*v,s0+.12*v,y));
  bk=still?bookRoom.on:mix(bk,bookRoom.on,1-Math.exp(-dt*4.5));const SX=mix(tall?0:.198*Math.min(1,(as-.95)/.5+.35)*(end?mid*leave:early?.3:0),ringC[0]/W-.5,e),SY=mix(end?(tall?.24:.045)*leave:early?(tall?-.01:.01):0,ringC[1]/H-.5,e);
  S.draw(dt,{eye,at,fov:FOV,head:-hd,sx:bookRoom.wide?mix(SX,Math.max(SX,bookRoom.x),bk):SX,sy:bookRoom.wide?SY:mix(SY,bookRoom.y,bk)});}
 function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||.016);last=n;if(!document.hidden)step(dt)}
